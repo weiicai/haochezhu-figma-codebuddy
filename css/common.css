@@ -1,0 +1,198 @@
+/* ===================================================
+   好车主 充电服务 - 公共样式
+   设计基准 750×1624 → 375px 固定宽度渲染（全部÷2）
+   严格遵循产险组件规范 5.1
+   iPhone 15 Pro 正常展示
+   =================================================== */
+
+:root {
+  /* 颜色 */
+  --C0:  #222222;
+  --C1:  #666666;
+  --C2:  #A5A5A5;
+  --C3:  #CCCCCC;
+  --C4:  #E5E5E5;
+  --C5:  #F6F7F8;
+  --C6:  #FFFFFF;
+  --C7:  #FF6300;
+  --C8:  #FFEADA;
+  --C9:  #657AAB;
+  --C10: #FF3526;
+  --C11: #FF6300;
+  --C12: #FFEADA;
+
+  /* 字体 750÷2 */
+  --T0: 22px; --lh0: 22px;
+  --T1: 20px; --lh1: 28px;
+  --T2: 18px; --lh2: 25px;
+  --T3: 17px; --lh3: 24px;
+  --T4: 16px; --lh4: 22px;
+  --T5: 14px; --lh5: 20px;
+  --T6: 13px; --lh6: 18px;
+  --T7: 12px; --lh7: 17px;
+  --T8: 11px; --lh8: 15px;
+  --T9: 10px; --lh9: 14px;
+
+  /* 圆角 750÷2 */
+  --R0: 999px;
+  --R5: 8px;
+  --R7: 6px;
+  --R9: 4px;
+  --R10: 4px;
+
+  /* 间距 750÷2 */
+  --gap4:  2px;
+  --gap8:  4px;
+  --gap16: 8px;
+  --gap20: 10px;
+  --gap24: 12px;
+  --pm: 12px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  font-family: 'PingFang SC', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--C0);
+  letter-spacing: 0;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  background: var(--C5);
+}
+
+body {
+  width: 375px;
+  margin: 0 auto;
+  background: var(--C5);
+  font-size: var(--T5);
+  overflow-x: hidden;
+}
+
+.num { font-family: 'D-DIN-PRO', 'Helvetica Neue', 'DIN Alternate', sans-serif; }
+
+/* ========== 页面底部留白 ========== */
+.spacer { height: 68px; }
+
+/* ========== 导航栏 T3(17px)/C0 / 44px高 ========== */
+.nav {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: center;
+  height: 44px; background: var(--C6);
+  border-bottom: 0.5px solid var(--C4);
+}
+.nav-title { font-size: var(--T3); font-weight: 500; color: var(--C0); line-height: var(--lh3); }
+.nav-back {
+  position: absolute; left: var(--pm); top: 50%; transform: translateY(-50%);
+  padding: 4px; border: none; background: none; cursor: pointer;
+}
+.nav-action {
+  position: absolute; right: var(--pm); top: 50%; transform: translateY(-50%);
+  font-size: var(--T5); color: var(--C1); border: none; background: none; cursor: pointer;
+}
+
+/* ========== 通用卡片 R5(8px) ========== */
+.card { background: var(--C6); border-radius: var(--R5); margin: 8px var(--pm) 0; overflow: hidden; }
+
+/* ========== 分割线 ========== */
+.divider { border-bottom: 0.5px solid var(--C4); }
+
+/* ========== 9.6 标签 — 750÷2 ========== */
+.tag {
+  display: inline-flex; align-items: center;
+  padding: 1px 4px; border-radius: 2px;
+  font-size: var(--T9); line-height: 14px;
+}
+.tag-f1 { background: var(--C11); color: var(--C6); }
+.tag-f2 { background: var(--C12); color: var(--C11); }
+.tag-f3 { background: var(--C5); color: var(--C2); }
+.tag-l1 { background: transparent; border: 0.5px solid var(--C11); color: var(--C11); }
+.tag-l2 { background: transparent; border: 0.5px solid var(--C4); color: var(--C2); }
+
+/* ========== 悬浮按钮区域 60px高 ========== */
+.float-bar {
+  position: fixed; bottom: 0; left: 0; right: 0; margin: 0 auto;
+  max-width: 375px; background: var(--C6); z-index: 100;
+  height: 60px; padding: 0 var(--pm);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  display: flex; align-items: center; gap: 8px;
+  box-shadow: 0 -1px 8px rgba(0,0,0,.05);
+}
+
+/* 三级辅助按钮 — 特小按钮 112px宽 */
+.btn-tertiary {
+  width: 112px; height: 40px; border-radius: var(--R0); border: none;
+  background: var(--C3); color: var(--C1);
+  font-size: var(--T4); font-weight: 400;
+  font-family: 'PingFang SC', sans-serif;
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+  cursor: pointer; position: relative; overflow: hidden; flex-shrink: 0;
+}
+.btn-tertiary:active::after { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,.08); }
+
+/* 一级主按钮 flex×40 T2/C6/C7底 */
+.btn-primary {
+  flex: 1; height: 40px; border-radius: var(--R0); border: none;
+  background: var(--C7); color: var(--C6);
+  font-size: var(--T2); font-weight: 500;
+  font-family: 'PingFang SC', sans-serif;
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+  cursor: pointer; position: relative; overflow: hidden;
+}
+.btn-primary:active::after { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,.08); }
+
+/* 警示按钮 flex×40 T2/C6/C10底 */
+.btn-alert {
+  flex: 1; height: 40px; border-radius: var(--R0); border: none;
+  background: var(--C10); color: var(--C6);
+  font-size: var(--T2); font-weight: 500;
+  font-family: 'PingFang SC', sans-serif;
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+  cursor: pointer; position: relative; overflow: hidden;
+}
+.btn-alert:active::after { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,.08); }
+
+/* ========== Switch 开关 92×56 ÷2 = 46×28 ========== */
+.switch {
+  position: relative; display: inline-block;
+  width: 46px; height: 28px; flex-shrink: 0;
+}
+.switch input { opacity: 0; width: 0; height: 0; }
+.switch-slider {
+  position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+  background: var(--C3); border-radius: 14px; transition: background .3s;
+}
+.switch-slider::before {
+  content: ""; position: absolute;
+  height: 22px; width: 22px; left: 3px; bottom: 3px;
+  background: var(--C6); border-radius: 50%;
+  transition: transform .3s; box-shadow: 0 1px 4px rgba(0,0,0,.15);
+}
+.switch input:checked + .switch-slider { background: var(--C7); }
+.switch input:checked + .switch-slider::before { transform: translateX(18px); }
+
+/* ========== Toast ========== */
+.toast {
+  position: fixed; top: 60px; left: 50%; transform: translateX(-50%);
+  background: rgba(34,34,34,.88); border-radius: var(--R7);
+  padding: 8px 12px; font-size: var(--T7);
+  color: var(--C6); line-height: var(--lh7);
+  z-index: 200; opacity: 0; pointer-events: none;
+  transition: opacity .3s; white-space: nowrap;
+}
+.toast.show { opacity: 1; }
+
+/* ========== 微标 9.5 — 红点10×10 / 数字18×16 ========== */
+.badge-dot { position: relative; display: inline-flex; }
+.badge-dot::after {
+  content: ''; position: absolute; top: -2px; right: -2px;
+  width: 10px; height: 10px; background: var(--C10);
+  border-radius: 50%; border: 1px solid var(--C6);
+}
+.badge-num { position: relative; display: inline-flex; }
+.badge-num::after {
+  content: '3'; position: absolute; top: -4px; right: -6px;
+  min-width: 18px; height: 16px; background: var(--C10);
+  border-radius: 8px; font-size: var(--T9); font-weight: 400;
+  color: var(--C6); display: flex; align-items: center; justify-content: center;
+  padding: 0 4px; line-height: 1;
+}

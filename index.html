@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>充电详情 - 好车主</title>
+<link rel="stylesheet" href="css/common.css">
+<style>
+/* ===================================================
+   充电详情页专属样式 — 750÷2 / 375px渲染
+   =================================================== */
+
+/* ========== Hero C7品牌橙背景 ========== */
+.hero {
+  background: var(--C7);
+  padding: 20px var(--pm) 12px;
+}
+.hero-status-tag {
+  display: inline-flex; align-items: center;
+  background: rgba(255,255,255,0.2);
+  border-radius: var(--R0); padding: 2px 8px; margin-bottom: 8px;
+}
+.hero-status-tag .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #22c55e; margin-right: 4px;
+  animation: blink 2s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.4} }
+.hero-status-tag span { font-size: var(--T6); color: var(--C6); line-height: var(--lh6); }
+
+/* 功率 T0(22px)/C6/D-DIN-PRO */
+.hero-power-row { display: flex; align-items: flex-end; gap: 4px; }
+.hero-power {
+  font-family: 'D-DIN-PRO',sans-serif; font-size: var(--T0);
+  font-weight: 700; color: var(--C6); line-height: var(--lh0);
+}
+.hero-power-unit { font-size: 15px; font-weight: 400; color: rgba(255,255,255,0.7); margin-bottom: 2px; }
+.hero-desc { font-size: var(--T7); color: rgba(255,255,255,0.7); line-height: var(--lh7); margin: 8px 0; }
+
+/* 电池进度条 6px高 */
+.progress-bar {
+  width: 100%; height: 6px; background: rgba(255,255,255,0.2);
+  border-radius: var(--R0); overflow: hidden;
+}
+.progress-fill {
+  height: 100%; background: var(--C6); border-radius: var(--R0);
+  width: 78%; transition: width .6s;
+}
+
+/* Hero底部数据行 */
+.hero-meta-row { display: flex; justify-content: space-between; margin-top: 8px; }
+.hero-meta-val { font-family: 'D-DIN-PRO',sans-serif; font-size: var(--T3); font-weight: 600; color: var(--C6); }
+.hero-meta-lbl { font-size: var(--T8); color: rgba(255,255,255,0.6); margin-top: 2px; }
+
+/* ========== 快速数据条 C6白底 R5(8px) 负margin上移 ========== */
+.quick-bar {
+  display: flex;
+  background: var(--C6); margin: -10px var(--pm) 0;
+  border-radius: var(--R5); position: relative; z-index: 10;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.quick-item { flex: 1; text-align: center; padding: 10px 0; position: relative; cursor: pointer; }
+.quick-item + .quick-item::before {
+  content: ''; position: absolute; left: 0; top: 8px; bottom: 8px;
+  width: 0.5px; background: var(--C4);
+}
+.quick-item.active .quick-val { color: var(--C7); }
+.quick-val { font-family: 'D-DIN-PRO',sans-serif; font-size: var(--T1); font-weight: 700; color: var(--C0); }
+.quick-val .u { font-size: var(--T8); font-weight: 400; color: var(--C1); }
+.quick-lbl { font-size: var(--T8); color: var(--C2); margin-top: 2px; }
+
+/* ========== 通告栏 9.1 — 36px高 / C12背景 / T5·C11 ========== */
+.notice {
+  margin: 8px var(--pm) 0;
+  background: var(--C12); height: 36px;
+  border-radius: var(--R9); padding: 0 var(--gap24);
+  display: flex; align-items: center; gap: 4px;
+  font-size: var(--T5); color: var(--C11); line-height: var(--lh5);
+  overflow: hidden; white-space: nowrap;
+}
+
+/* ========== 站点信息 T3(17px)/C0 / T7(12px)/C2 ========== */
+.station { padding: var(--gap24); }
+.station-head { display: flex; align-items: flex-start; justify-content: space-between; }
+.station-name { font-size: var(--T3); font-weight: 500; color: var(--C0); line-height: var(--lh3); }
+.station-addr { font-size: var(--T7); color: var(--C2); line-height: var(--lh7); margin-top: 4px; }
+.station-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.station-nav { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 4px; cursor: pointer; }
+.station-nav span { font-size: var(--T8); color: var(--C7); }
+
+/* ========== 充电口列表 T4(16px)/C0 ========== */
+.ports-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--gap24) var(--gap24) 8px;
+}
+.ports-title { font-size: var(--T4); font-weight: 400; color: var(--C0); line-height: var(--lh4); }
+.ports-count { font-size: var(--T7); color: var(--C2); }
+
+.port-row { display: flex; align-items: center; padding: 10px var(--gap24); border-top: 0.5px solid var(--C4); }
+.port-row:first-of-type { border-top: none; }
+
+.port-icon {
+  width: 44px; height: 44px; border-radius: var(--R5);
+  background: var(--C5); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; flex-shrink: 0;
+}
+.port-icon .id { font-family: 'D-DIN-PRO',sans-serif; font-size: var(--T2); font-weight: 700; color: var(--C0); }
+.port-icon .tp { font-size: var(--T8); color: var(--C2); }
+
+.port-info { flex: 1; margin-left: 8px; min-width: 0; }
+.port-name { font-size: var(--T5); color: var(--C0); font-weight: 500; }
+.port-detail { font-size: var(--T7); color: var(--C2); margin-top: 2px; line-height: var(--lh7); }
+
+.port-tag { flex-shrink: 0; padding: 1px 4px; border-radius: 2px; font-size: var(--T9); line-height: 14px; }
+.port-tag.on { background: var(--C11); color: var(--C6); }
+.port-tag.off { background: var(--C5); color: var(--C2); }
+.disabled { opacity: 0.5; }
+
+/* ========== 实时数据 2×2网格 T2(18px)/D-DIN-PRO / T7(12px)/C2 ========== */
+.data-head { padding: var(--gap24) var(--gap24) 8px; display: flex; align-items: center; justify-content: space-between; }
+.data-head .title { font-size: var(--T4); font-weight: 400; color: var(--C0); }
+.data-head .time { font-size: var(--T7); color: var(--C2); }
+
+.data-grid { display: grid; grid-template-columns: 1fr 1fr; padding: 0 var(--gap24) var(--gap24); }
+.data-cell { padding: 10px 0; position: relative; }
+.data-cell:nth-child(odd) { padding-right: 8px; }
+.data-cell:nth-child(even) { padding-left: 8px; border-left: 0.5px solid var(--C4); }
+.data-cell:nth-child(n+3) { border-top: 0.5px solid var(--C4); }
+.data-cell .lbl { font-size: var(--T7); color: var(--C2); }
+.data-cell .val { font-family: 'D-DIN-PRO',sans-serif; font-size: var(--T2); font-weight: 700; color: var(--C0); margin-top: 4px; }
+.data-cell .val .u { font-size: var(--T7); font-weight: 400; color: var(--C1); }
+
+/* ========== 费用预估 T4/C0 / T5/C1 / T1(20px)/C11 ========== */
+.cost { padding: 0 var(--gap24) var(--gap24); }
+.cost-head { padding: var(--gap24) 0 8px; display: flex; align-items: center; justify-content: space-between; }
+.cost-head .title { font-size: var(--T4); font-weight: 400; color: var(--C0); }
+.cost-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 0.5px solid var(--C4); }
+.cost-row:last-of-type { border-bottom: none; }
+.cost-lbl { font-size: var(--T5); color: var(--C1); line-height: var(--lh5); }
+.cost-val { font-family: 'D-DIN-PRO',sans-serif; font-size: var(--T5); color: var(--C0); }
+.cost-val.neg { color: var(--C7); }
+.cost-val.free { color: var(--C2); }
+.cost-total { display: flex; justify-content: space-between; align-items: baseline; padding-top: 10px; border-top: 0.5px solid var(--C4); margin-top: 2px; }
+.cost-total .lbl { font-size: var(--T5); font-weight: 500; color: var(--C0); }
+.cost-total .val { font-family: 'D-DIN-PRO',sans-serif; font-size: var(--T1); font-weight: 700; color: var(--C11); }
+.cost-total .val .sym { font-size: var(--T5); font-weight: 400; }
+.cost-total .est { font-family: 'D-DIN-PRO',sans-serif; font-size: var(--T7); color: var(--C2); margin-left: 8px; }
+
+/* ========== 竖向步骤条 9.8 ========== */
+.steps { padding: 0; }
+.steps-head { padding: var(--gap24) var(--gap24) 8px; font-size: var(--T4); font-weight: 400; color: var(--C0); }
+.step-list { padding: 0 var(--gap24) var(--gap24); }
+.step-item { display: flex; min-height: 42px; }
+.step-dot-col { display: flex; flex-direction: column; align-items: center; width: 20px; flex-shrink: 0; }
+.step-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.step-dot.done { background: var(--C7); }
+.step-dot.active { background: var(--C7); box-shadow: 0 0 0 3px rgba(255,99,0,.2); }
+.step-dot.pending { background: var(--C7); opacity: 0.4; }
+.step-line { width: 2px; flex: 1; min-height: 10px; }
+.step-line.done { background: var(--C7); }
+.step-line.pending { background: var(--C4); }
+.step-text-col { flex: 1; padding-left: 8px; padding-bottom: 10px; }
+.step-title {
+  font-size: var(--T5); color: var(--C0); line-height: var(--lh5);
+  border: none; background: none; cursor: default; padding: 0; text-align: left; width: 100%; font-family: inherit;
+}
+.step-title.active { color: var(--C7); font-weight: 500; }
+.step-title.pending { color: var(--C2); }
+.step-sub { font-size: var(--T7); color: var(--C2); line-height: var(--lh7); margin-top: 2px; }
+
+/* ========== 操作列表 ========== */
+.actions { padding: 0; }
+.act-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--gap24) var(--gap24); border-bottom: 0.5px solid var(--C4); cursor: pointer;
+}
+.act-row:last-child { border-bottom: none; }
+.act-left { display: flex; align-items: center; gap: 8px; }
+.act-icon { width: 20px; height: 20px; color: var(--C1); display: flex; align-items: center; justify-content: center; }
+.act-text { font-size: var(--T5); color: var(--C1); line-height: var(--lh5); }
+.act-arrow { color: var(--C3); }
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- 导航栏 -->
+<div class="nav">
+  <button class="nav-back" onclick="history.back()">
+    <svg width="12" height="20" viewBox="0 0 12 20" fill="none">
+      <path d="M10 2L2 10l8 8" stroke="#222222" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+  <div class="nav-title">充电详情</div>
+  <button class="nav-action" onclick="showToast('电子发票功能开发中')">电子发票</button>
+</div>
+
+<!-- Hero C7品牌橙 -->
+<div class="hero">
+  <div class="hero-status-tag">
+    <div class="dot"></div>
+    <span>充电中</span>
+  </div>
+
+  <div class="hero-power-row">
+    <div class="hero-power num">32.6</div>
+    <div class="hero-power-unit">kW</div>
+  </div>
+
+  <div class="hero-desc">南山科技园充电站 · A03号枪口 · 直流快充</div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+  <div class="hero-meta-row">
+    <div><div class="hero-meta-val num" id="batteryPercent">78%</div><div class="hero-meta-lbl">当前电量</div></div>
+    <div><div class="hero-meta-val num" id="chargeTime">1h23m</div><div class="hero-meta-lbl">已充时长</div></div>
+    <div><div class="hero-meta-val num" id="chargeAmount">28.5kWh</div><div class="hero-meta-lbl">充电量</div></div>
+    <div><div class="hero-meta-val num">¥18.36</div><div class="hero-meta-lbl">当前费用</div></div>
+  </div>
+</div>
+
+<!-- 快速数据条 -->
+<div class="quick-bar">
+  <div class="quick-item active" onclick="switchQuickTab(this)"><div class="quick-val num">78<span class="u">%</span></div><div class="quick-lbl">电量</div></div>
+  <div class="quick-item" onclick="switchQuickTab(this)"><div class="quick-val num">1:23</div><div class="quick-lbl">时长</div></div>
+  <div class="quick-item" onclick="switchQuickTab(this)"><div class="quick-val num">28.5<span class="u">kWh</span></div><div class="quick-lbl">充电量</div></div>
+  <div class="quick-item" onclick="switchQuickTab(this)"><div class="quick-val num">385<span class="u">V</span></div><div class="quick-lbl">电压</div></div>
+</div>
+
+<!-- 通告栏 9.1 -->
+<div class="notice">
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style="flex-shrink:0">
+    <path d="M7 1.4A5.6 5.6 0 111.4 7 5.6 5.6 0 017 1.4zm.56 8.4H6.44V6.44h1.12V9.8zm0-4.48H6.44V4.2h1.12v1.12z" fill="#FF6300"/>
+  </svg>
+  充电超过2小时将产生超时占位费 ¥0.5/分钟
+</div>
+
+<!-- 站点信息 -->
+<div class="card station">
+  <div class="station-head">
+    <div>
+      <div class="station-name">南山科技园充电站</div>
+      <div class="station-addr">深圳市南山区科技园南路88号 · B2层停车场</div>
+      <div class="station-tags">
+        <span class="tag tag-f1">快充</span>
+        <span class="tag tag-f2">24h营业</span>
+        <span class="tag tag-f3">停车免费</span>
+        <span class="tag tag-l1">品牌认证</span>
+        <span class="tag tag-l2">距离0.8km</span>
+      </div>
+    </div>
+    <div class="station-nav" onclick="showToast('正在打开地图导航...')">
+      <svg width="20" height="20" viewBox="0 0 40 40" fill="none"><path d="M34 4L4 18.6v2l11.4 4.4L21 36h2L34 4z" fill="#FF6300"/></svg>
+      <span>导航</span>
+    </div>
+  </div>
+</div>
+
+<!-- 充电口状态 -->
+<div class="card">
+  <div class="ports-head"><div class="ports-title">充电口状态</div><div class="ports-count">共 6 口</div></div>
+
+  <div class="port-row">
+    <div class="port-icon"><div class="id num">A03</div><div class="tp">直流</div></div>
+    <div class="port-info"><div class="port-name">充电中 · 32.6kW</div><div class="port-detail">60kW 直流快充 · CCS2</div></div>
+    <div class="port-tag on">充电中</div>
+  </div>
+
+  <div class="port-row disabled">
+    <div class="port-icon"><div class="id num">A02</div><div class="tp">直流</div></div>
+    <div class="port-info"><div class="port-name">占用中</div><div class="port-detail">60kW 直流快充 · CCS2</div></div>
+    <div class="port-tag off">占用中</div>
+  </div>
+
+  <div class="port-row">
+    <div class="port-icon"><div class="id num">A01</div><div class="tp">直流</div></div>
+    <div class="port-info"><div class="port-name">空闲</div><div class="port-detail">60kW 直流快充 · CCS2</div></div>
+    <div class="port-tag off">空闲</div>
+  </div>
+
+  <div class="port-row">
+    <div class="port-icon"><div class="id num">B01</div><div class="tp">交流</div></div>
+    <div class="port-info"><div class="port-name">空闲</div><div class="port-detail">7kW 交流慢充 · GB/T</div></div>
+    <div class="port-tag off">空闲</div>
+  </div>
+
+  <div class="port-row disabled">
+    <div class="port-icon"><div class="id num">B02</div><div class="tp">交流</div></div>
+    <div class="port-info"><div class="port-name">占用中</div><div class="port-detail">7kW 交流慢充 · GB/T</div></div>
+    <div class="port-tag off">占用中</div>
+  </div>
+
+  <div class="port-row">
+    <div class="port-icon"><div class="id num">B03</div><div class="tp">交流</div></div>
+    <div class="port-info"><div class="port-name">空闲</div><div class="port-detail">7kW 交流慢充 · GB/T</div></div>
+    <div class="port-tag off">空闲</div>
+  </div>
+</div>
+
+<!-- 实时充电数据 -->
+<div class="card">
+  <div class="data-head"><div class="title">实时充电数据</div><div class="time" id="dataTime">更新于 16:58</div></div>
+  <div class="data-grid">
+    <div class="data-cell"><div class="lbl">电压</div><div class="val num">385.2<span class="u"> V</span></div></div>
+    <div class="data-cell"><div class="lbl">电流</div><div class="val num">84.6<span class="u"> A</span></div></div>
+    <div class="data-cell"><div class="lbl">充电温度</div><div class="val num">32.1<span class="u"> ℃</span></div></div>
+    <div class="data-cell"><div class="lbl">预计剩余</div><div class="val num" id="remainTime">18<span class="u"> min</span></div></div>
+  </div>
+</div>
+
+<!-- 费用预估 -->
+<div class="card">
+  <div class="cost">
+    <div class="cost-head"><div class="title">费用预估</div><span class="tag tag-f2">实时</span></div>
+    <div class="cost-row"><div class="cost-lbl">电费（峰时 ¥1.42/度）</div><div class="cost-val num">¥14.80</div></div>
+    <div class="cost-row"><div class="cost-lbl">服务费（¥0.63/度）</div><div class="cost-val num">¥6.56</div></div>
+    <div class="cost-row"><div class="cost-lbl">停车费</div><div class="cost-val free num">免费</div></div>
+    <div class="cost-row"><div class="cost-lbl">特惠时段折扣</div><div class="cost-val neg num">-¥3.00</div></div>
+    <div class="cost-total">
+      <div class="lbl">预计合计</div>
+      <div><span class="val num"><span class="sym">¥</span>18.36</span><span class="est num">预计 ¥22.50</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- 充电流程 竖向步骤条 9.8 -->
+<div class="card steps">
+  <div class="steps-head">充电流程</div>
+  <div class="step-list">
+    <div class="step-item">
+      <div class="step-dot-col"><div class="step-dot done"></div><div class="step-line done"></div></div>
+      <div class="step-text-col"><div class="step-title">扫码连接</div><div class="step-sub">16:15 已连接A03号枪口</div></div>
+    </div>
+    <div class="step-item">
+      <div class="step-dot-col"><div class="step-dot done"></div><div class="step-line done"></div></div>
+      <div class="step-text-col"><div class="step-title">握手确认</div><div class="step-sub">16:16 车辆握手成功</div></div>
+    </div>
+    <div class="step-item">
+      <div class="step-dot-col"><div class="step-dot active"></div><div class="step-line pending"></div></div>
+      <div class="step-text-col"><div class="step-title active">充电中</div><div class="step-sub">当前功率 32.6kW · 已充 78%</div></div>
+    </div>
+    <div class="step-item">
+      <div class="step-dot-col"><div class="step-dot pending"></div><div class="step-line pending"></div></div>
+      <div class="step-text-col"><div class="step-title pending">充电完成</div><div class="step-sub" id="remainSub">预计剩余 18 分钟</div></div>
+    </div>
+    <div class="step-item">
+      <div class="step-dot-col"><div class="step-dot pending"></div></div>
+      <div class="step-text-col"><div class="step-title pending">结算支付</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 操作列表 -->
+<div class="card actions">
+  <div class="act-row" onclick="showToast('正在打开订单详情...')">
+    <div class="act-left">
+      <div class="act-icon badge-dot">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 5h12v1.6H4V5zm0 4h12v1.6H4V9zm0 4h8v1.6H4V13z" fill="#666666"/></svg>
+      </div>
+      <div class="act-text">订单详情</div>
+    </div>
+    <svg class="act-arrow" width="12" height="12" viewBox="0 0 12 12"><path d="M4.5 2l4 4-4 4" stroke="#CCC" stroke-width="1.5" stroke-linecap="round"/></svg>
+  </div>
+  <div class="act-row" onclick="showToast('已复制充电站信息')">
+    <div class="act-left">
+      <div class="act-icon badge-num">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M17 2H3C1.9 2 1 2.9 1 4v12c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H3V4h14v12z" fill="#666666"/></svg>
+      </div>
+      <div class="act-text">反馈问题</div>
+    </div>
+    <svg class="act-arrow" width="12" height="12" viewBox="0 0 12 12"><path d="M4.5 2l4 4-4 4" stroke="#CCC" stroke-width="1.5" stroke-linecap="round"/></svg>
+  </div>
+  <div class="act-row" onclick="showToast('充电须知')">
+    <div class="act-left">
+      <div class="act-icon">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="#666" stroke-width="1.2"/><path d="M10 6v4M10 14h.01" stroke="#666" stroke-width="1.3" stroke-linecap="round"/></svg>
+      </div>
+      <div class="act-text">充电须知</div>
+    </div>
+    <svg class="act-arrow" width="12" height="12" viewBox="0 0 12 12"><path d="M4.5 2l4 4-4 4" stroke="#CCC" stroke-width="1.5" stroke-linecap="round"/></svg>
+  </div>
+</div>
+
+<div class="spacer"></div>
+
+<!-- 悬浮按钮 三级辅助+警示 -->
+<div class="float-bar">
+  <button class="btn-tertiary" onclick="showToast('正在暂停充电...')">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><rect x="5" y="5" width="5" height="14" rx="1" fill="#666"/><rect x="14" y="5" width="5" height="14" rx="1" fill="#666"/></svg>
+    暂停
+  </button>
+  <button class="btn-alert" onclick="handleStopCharging()">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><rect x="5" y="5" width="14" height="14" rx="2" fill="white"/></svg>
+    停止充电
+  </button>
+</div>
+
+<script src="js/main.js"></script>
+</body>
+</html>
